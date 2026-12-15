@@ -47,6 +47,14 @@ path, which uses LangChain's `RecursiveCharacterTextSplitter` (JavaScript in one
 implementation, Python in the other). It produced identical splits, so no row
 differed.
 
+## After the proof
+
+One later change touched a single chunk: a space-less line on IMCI page 5 was
+repaired from its spaced twin on pages 6-7 (`corpus/clean.py`,
+`repair_missing_spaces`). That changed exactly one `content_hash`
+(`imci-sick-infant-2019#0001`) and no chunk boundaries, so the port proof above
+still stands for every other row; `data/content-hashes.txt` is the current state.
+
 ## What was deleted
 
 The TypeScript chunker, its `package.json`, `tsconfig.json` and `node_modules`

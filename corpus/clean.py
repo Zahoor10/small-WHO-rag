@@ -49,6 +49,48 @@ def furniture_key(line: str) -> str:
     return re.sub(r"\d+", "#", normalise(line))
 
 
+def repair_missing_spaces(pages: list[CleanPage]) -> list[CleanPage]:
+    """Restore spaces on lines where the extractor dropped every one of them.
+
+    `pdftotext -raw` reads text in content-stream order, which is what makes the
+    IMCI chart read row by row. The cost is that a line built from several
+    separately positioned text objects arrives with no spaces at all: page 5 of
+    the chart booklet came out as "(Urgentpre-referraltreatmentisshowninbold.)"
+    while pages 6 and 7 have the same line correctly spaced.
+
+    So: if a line has no spaces, is long enough to be prose rather than a code,
+    and the identical characters appear elsewhere in the same document WITH
+    spaces, adopt the spaced version. Don't touch anything else - a URL such as
+    "licenses/by-nc-sa/3.0/igo)." has no spaced twin, so it is left alone, which
+    is the correct outcome for a token that legitimately has no spaces.
+    """
+    donors: dict[str, str] = {}
+    for page in pages:
+        for line in page.lines:
+            if " " not in line or line.count(" ") < 3:
+                continue
+            key = re.sub(r"\s+", "", line)
+            if len(key) < 20:
+                continue
+            best = donors.get(key)
+            if best is None or line.count(" ") > best.count(" "):
+                donors[key] = line
+
+    repaired = 0
+    for page in pages:
+        for i, line in enumerate(page.lines):
+            if " " in line or len(line) < 20:
+                continue
+            key = re.sub(r"\s+", "", line)
+            donor = donors.get(key)
+            if donor and donor != line:
+                page.lines[i] = donor
+                repaired += 1
+    if repaired:
+        print(f"  repaired {repaired} space-less line(s) from spaced twins in the same document")
+    return pages
+
+
 def remove_furniture(pages: list[str], spec: DocumentSpec) -> list[CleanPage]:
     skip = spec.skip_pages
     patterns = [re.compile(p) for p in spec.chapter_patterns]

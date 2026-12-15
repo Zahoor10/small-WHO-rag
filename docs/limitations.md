@@ -17,7 +17,13 @@ than we will and a volunteered limitation reads better than a caught one.
    chart is meant to be read. `-layout` fused the three columns into nonsense.
    Two extractors in one pipeline is deliberate, and each is justified in
    `src/lib/extract.ts`.
-3. **A stray editor's annotation survives.** One page of Basic Emergency Care has
+3. **One line lost its spaces in `-raw` extraction and is repaired from a twin.**
+   IMCI page 5's "(Urgent pre-referral treatment is shown in bold.)" arrives
+   concatenated because the words are separately positioned text objects; the same
+   line on pages 6-7 is spaced, so the chunker adopts the spaced version. This is a
+   narrow repair, not general de-concatenation: a line with no spaced twin (a URL,
+   for instance) is left exactly as extracted.
+4. **A stray editor's annotation survives.** One page of Basic Emergency Care has
    a person's name left in the PDF text layer mid-sentence (page 13, after "can
    be used for any emergency patient"). It is in the source file, not an
    extraction artefact. It is left in place: silently editing quoted clinical

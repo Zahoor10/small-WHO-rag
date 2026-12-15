@@ -103,9 +103,12 @@ refuses on vocabulary coverage before scoring rather than on a threshold. If the
 live run shows a positive gap, that is the improvement worth reporting; if it does
 not, the coverage backstop is doing the work and the README should say so.
 
-**Known cosmetic flaw**: one IMCI chunk (page 5) lost its inter-word spacing in
-extraction, so a quoted passage reads "Urgentpre-referraltreatmentisshowninbold".
-It is a reflow bug in the chunker, not a retrieval bug.
+**Fixed after the first deploy**: one IMCI chunk (page 5) arrived from
+`pdftotext -raw` with every space dropped - "Urgentpre-referraltreatmentisshowninbold"
+- because that line is built from separately positioned text objects. Pages 6 and
+7 carry the same line correctly spaced, so `corpus/clean.py` now repairs a
+space-less line from its spaced twin in the same document. One line, one chunk,
+one changed content hash, and the eval numbers did not move.
 
 ## Layout
 

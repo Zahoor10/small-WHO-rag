@@ -14,7 +14,7 @@ import statistics
 from pathlib import Path
 
 from .chunk import CHUNK_CHARS, TINY, chunk_section, merge_tiny_chunks, resequence
-from .clean import remove_furniture
+from .clean import remove_furniture, repair_missing_spaces
 from .documents import DOCUMENTS
 from .extract import assert_pdf_present, extract_pages
 from .structure import Section, build_sections
@@ -41,7 +41,7 @@ def main() -> None:
         pdf = ROOT / spec.pdf_path
         assert_pdf_present(pdf, spec.sha256)
         pages = extract_pages(spec, ROOT)
-        cleaned = remove_furniture(pages, spec)
+        cleaned = repair_missing_spaces(remove_furniture(pages, spec))
 
         if spec.single_chunk:
             body = reflow_join(cleaned[0].lines)
