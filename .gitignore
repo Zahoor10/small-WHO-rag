@@ -7,3 +7,5 @@ node_modules/
 .next/
 web/.next/
 data/*.pdf
+.vercel
+.env*

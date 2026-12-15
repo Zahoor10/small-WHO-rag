@@ -17,7 +17,7 @@ or MSF, and it is **not medical advice**.
 | Embeddings | `gemini-embedding-001`, 768 dims, `task_type` per side | Free tier, one key for embed and generate. |
 | Vector store | Neon Postgres + pgvector (HNSW) plus a generated `tsvector` | One database for vectors, text, metadata and the answer cache; hybrid search is a SQL join. |
 | Retrieval | Dense top-20 + full-text top-20, fused with reciprocal rank fusion, top-6 | Clinical questions carry exact tokens ("SpO2 < 92%", "60 breaths per minute") that dense-only retrieval misses. |
-| Answer | LangChain prompt, citation-marker contract, refusal path | No marker, no claim. An ungrounded answer is discarded, not shown. |
+| Answer | `gemini-3.1-flash-lite`, LangChain prompt, citation-marker contract, refusal path | No marker, no claim. An ungrounded answer is discarded, not shown. `gemini-4-hydrogen` was the first choice and answered 503 "high demand" on the live test, which the SDK retry turned into a request that hung past 100s; 3.1-flash-lite answered in 0.6s, so the default changed and a 20s timeout plus a degraded path (show the passages, say there is no summary) were added. |
 | Deploy | Next.js page + FastAPI service, one Vercel project via `services` | The RAG work in Python, the page in Next.js, one domain. |
 
 ## Run it
@@ -65,11 +65,31 @@ licence surface. `GET /api/health` reports mode and chunk count.
 
 ## Measured, not claimed
 
-Stub store (BM25 only, no embeddings), 25-question eval set:
+25-question eval set, both stores, same runner:
 
-```
-hit@6: 19/20   top-1: 11/20   refusals: 3/5
-```
+| store | hit@6 | top-1 | refusals |
+|---|---|---|---|
+| stub (BM25 only) | 19/20 | 11/20 | 3/5 |
+| **live (dense + full-text, RRF)** | **18/20** | **13/20** | **4/5** |
+
+Live puts the right passage first more often (13 vs 11) and finds the gold passage
+slightly less often within six (18 vs 19): the two it misses are Introduction
+questions whose answer sits in a chunk that also carries unrelated prose. Hybrid
+is not uniformly better, and pretending otherwise would be the first thing an
+interviewer unpicks.
+
+The one unanswerable that live mode still answers is a head-injury question at
+cosine similarity 0.684 - the corpus discusses head injury, just never imaging.
+Catching it needs a threshold of 0.69, which would start refusing a genuinely
+answerable question at 0.665. The threshold sits at 0.66: refusing something the
+corpus answers is the worse error, because the citation shows the reader exactly
+what was used.
+
+Deployed cold start, measured on a deployment that had never been invoked:
+`GET /api/health` 0.43s, first `POST /api/ask` 2.2s, warm ask 1.36s, of which
+retrieval is 0.19-0.21s.
+
+Live URL: https://1hat-triage-rag.vercel.app
 
 Run `python eval/run_eval.py`. The eval set has 20 answerable questions with a
 gold anchor each and 5 that the corpus cannot answer. `python eval/check_gold.py`
@@ -83,8 +103,9 @@ refuses on vocabulary coverage before scoring rather than on a threshold. If the
 live run shows a positive gap, that is the improvement worth reporting; if it does
 not, the coverage backstop is doing the work and the README should say so.
 
-**Not yet measured**, and deliberately marked as such: the live retrieval scores,
-the live refusal threshold, and the cold start on Vercel. They need the keys.
+**Known cosmetic flaw**: one IMCI chunk (page 5) lost its inter-word spacing in
+extraction, so a quoted passage reads "Urgentpre-referraltreatmentisshowninbold".
+It is a reflow bug in the chunker, not a retrieval bug.
 
 ## Layout
 

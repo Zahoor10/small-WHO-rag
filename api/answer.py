@@ -195,8 +195,12 @@ class GeminiAnswerer:
     def __init__(self) -> None:
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        self.model = os.environ.get("ANSWER_MODEL", "gemini-4-hydrogen")
-        self.llm = ChatGoogleGenerativeAI(model=self.model, temperature=0)
+        # gemini-4-hydrogen answered 503 "high demand" on the first live test and
+        # the SDK's own retry turned that into a request that hung past 100s, which
+        # is worse than a wrong answer. 3.1-flash-lite answered in 0.6s, and the
+        # explicit timeout keeps a bad day from hanging the page.
+        self.model = os.environ.get("ANSWER_MODEL", "gemini-3.1-flash-lite")
+        self.llm = ChatGoogleGenerativeAI(model=self.model, temperature=0, timeout=20)
 
     def answer(self, question: str, retrieved: list[Retrieved]) -> tuple[str, list[int], bool, str | None]:
         if not retrieved:
@@ -210,8 +214,30 @@ class GeminiAnswerer:
         passages = "\n\n".join(
             f"[{i}] {r.citation}\n{_quote(r.text)}" for i, r in enumerate(retrieved, start=1)
         )
-        raw = self.llm.invoke(PROMPT.format(passages=passages, question=question)).content
-        text = raw if isinstance(raw, str) else str(raw)
+        try:
+            raw = self.llm.invoke(PROMPT.format(passages=passages, question=question)).content
+        except Exception as err:  # noqa: BLE001 - degraded, not crashed
+            # The retrieval worked; only the model failed. Show the passages and say
+            # so, rather than a 500 or a spinner that never stops.
+            return (
+                "The language model did not respond, so there is no summary. The "
+                "passages it would have quoted are below.",
+                [],
+                False,
+                f"generation failed: {err.__class__.__name__}",
+            )
+        # langchain-google-genai returns content as a string on some versions and
+        # as a list of content blocks on others. Stringifying the list shipped a
+        # Python repr into the answer field, so flatten it properly.
+        if isinstance(raw, str):
+            text = raw
+        elif isinstance(raw, list):
+            text = "".join(
+                block.get("text", "") if isinstance(block, dict) else str(block)
+                for block in raw
+            )
+        else:
+            text = str(raw)
         text = text.strip()
 
         if "NOT_IN_CORPUS" in text:
