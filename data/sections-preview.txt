@@ -1,0 +1,205 @@
+
+===== bec-2018: 240 pages, 186 sections, 245 chunks (poppler-layout)
+  p009  INTRODUCTION  >  (no heading)
+  p013  INTRODUCTION  >  Triage
+  p017  INTRODUCTION  >  The ABCDE and SAMPLE
+  p019  Module 1: The ABCDE and SAMPLE history approach  >  OBJECTIVES
+  p023  Module 1: The ABCDE and SAMPLE history approach  >  OVERVIEW
+  p023  Module 1: The ABCDE and SAMPLE history approach  >  SAFETY CONSIDERATIONS
+  p024  Module 1: The ABCDE and SAMPLE history approach  >  USE PERSONAL PROTECTIVE EQUIPMENT
+  p024  Module 1: The ABCDE and SAMPLE history approach  >  CLEANING AND DECONTAMINATION
+  p024  Module 1: The ABCDE and SAMPLE history approach  >  ASK FOR MORE HELP IF NEEDED
+  p025  Module 1: The ABCDE and SAMPLE history approach  >  ELEMENTS OF THE ABCDE APPROACH
+  p026  Module 1: The ABCDE and SAMPLE history approach  >  THE ABCDE ASSESSMENT AND MANAGEMENT
+  p029  Module 1: The ABCDE and SAMPLE history approach  >  ABCDE IN DEPTH: ACUTE, LIFE-THREATENING CONDITIONS
+  p034  Module 1: The ABCDE and SAMPLE history approach  >  ABCDE SHOULD BE REPEATED FREQUENTLY
+  p035  Module 1: The ABCDE and SAMPLE history approach  >  PAEDIATRIC ABCDE CONSIDERATIONS
+  p037  Module 1: The ABCDE and SAMPLE history approach  >  PAEDIATRIC DANGER SIGNS IN ABCDE
+  p000  Module 1: The ABCDE and SAMPLE history approach  >  FOR REFERENCE: NORMAL VITAL SIGNS
+  p040  Module 1: The ABCDE and SAMPLE history approach  >  NORMAL ADULT VITAL SIGNS
+  p041  Module 1: The ABCDE and SAMPLE history approach  >  CASE #1: ADULT ABCDE
+  p042  Module 1: The ABCDE and SAMPLE history approach  >  CASE #2: PAEDIATRIC ABCDE
+  p046  Module 2: Approach to trauma  >  (no heading)
+  p048  Module 2: Approach to trauma  >  GENERAL PRINCIPLES OF TRAUMA CARE
+  p048  Module 2: Approach to trauma  >  APPROACH TO TRAUMA
+  p049  Module 2: Approach to trauma  >  ABCDE: TRAUMA PRIMARY SURVEY
+  p000  Module 2: Approach to trauma  >  DO: IMPORTANT CONDITIONS TO RECOGNIZE AND MANAGE
+  p052  Module 2: Approach to trauma  >  IN THE PRIMARY SURVEY
+  p056  Module 2: Approach to trauma  >  ASK: KEY HISTORY FINDINGS FOR TRAUMA PATIENTS
+  p058  Module 2: Approach to trauma  >  RISK FACTORS FOR POOR OUTCOMES FROM INJURY:
+  p060  Module 2: Approach to trauma  >  CHECK: TRAUMA SECONDARY SURVEY
+  p000  Module 2: Approach to trauma  >  DO: IMPORTANT CONDITIONS TO RECOGNIZE AND MANAGE
+  p065  Module 2: Approach to trauma  >  BASED ON HISTORY AND SECONDARY SURVEY
+  p069  Module 2: Approach to trauma  >  WOUND MANAGEMENT in SKILLS]
+  p070  Module 2: Approach to trauma  >  SPECIAL CONSIDERATIONS
+  p070  Module 2: Approach to trauma  >  AND SYMPTOMS
+  p071  Module 2: Approach to trauma  >  AND SYMPTOMS
+  p071  Module 2: Approach to trauma  >  BURNS REQUIRING RAPID HANDOVER/TRANSFER:
+  p000  Module 2: Approach to trauma  >  SPECIAL POPULATIONS
+  p073  Module 2: Approach to trauma  >  TRAUMA IN PREGNANCY
+  p073  Module 2: Approach to trauma  >  KEY ELEMENTS OF PATIENT HISTORY
+  p073  Module 2: Approach to trauma  >  PRIMARY SURVEY
+  p073  Module 2: Approach to trauma  >  COMMON CONDITIONS CAUSED BY TRAUMA
+  p073  Module 2: Approach to trauma  >  SPECIAL MANAGEMENT CONSIDERATIONS
+  p077  Module 2: Approach to trauma  >  HEAD INJURIES
+  p077  Module 2: Approach to trauma  >  CHEST INJURIES
+  p077  Module 2: Approach to trauma  >  ABDOMINAL INJURIES
+  p077  Module 2: Approach to trauma  >  BURN INJURIES
+  p079  Module 2: Approach to trauma  >  CASE #1: ADULT TRAUMA
+  p079  Module 2: Approach to trauma  >  CASE #2: PAEDIATRIC TRAUMA
+  p084  Module 3: Approach to difficulty in breathing  >  (no heading)
+  p086  Module 3: Approach to difficulty in breathing  >  ABCDE: KEY ELEMENTS FOR PATIENTS WITH DIFFICULTY IN
+  p000  Module 3: Approach to difficulty in breathing  >  ASK: KEY HISTORY FINDINGS FOR PATIENTS WITH
+  p087  Module 3: Approach to difficulty in breathing  >  DIFFICULTY IN BREATHING
+  p000  Module 3: Approach to difficulty in breathing  >  CHECK: SECONDARY EXAMINATION FINDINGS FOR
+  p090  Module 3: Approach to difficulty in breathing  >  PATIENTS WITH DIFFICULTY IN BREATHING
+  p093  Module 3: Approach to difficulty in breathing  >  POSSIBLE CAUSES OF DIFFICULTY IN BREATHING
+  p097  Module 3: Approach to difficulty in breathing  >  FIRST PERFORM ABCDE ASSESSMENT AND INTERVENE FOR LIFE-THREATENING CONDITIONS.
+  p100  Module 3: Approach to difficulty in breathing  >  CASE #1: ADULT WITH DIFFICULTY IN BREATHING
+  p101  Module 3: Approach to difficulty in breathing  >  CASE #2: PAEDIATRIC PATIENT WITH DIFFICULTY IN BREATHING
+  p104  Module 4: Approach to shock  >  (no heading)
+  p106  Module 4: Approach to shock  >  ABCDE: KEY ELEMENTS IN SHOCK
+  p106  Module 4: Approach to shock  >  ASK: KEY HISTORY FINDINGS IN SHOCK
+  p109  Module 4: Approach to shock  >  CHECK: SECONDARY EXAMINATION FINDINGS IN SHOCK
+  p000  Module 4: Approach to shock  >  POSSIBLE CAUSES OF SHOCK
+  p112  Module 4: Approach to shock  >  POOR PERFUSION DUE TO DILATED BLOOD VESSELS
+  p112  Module 4: Approach to shock  >  POOR PERFUSION DUE TO FLUID LOSS
+  p113  Module 4: Approach to shock  >  POOR PERFUSION DUE TO BLOOD LOSS
+  p114  Module 4: Approach to shock  >  POOR PERFUSION DUE TO PROBLEMS WITH THE HEART
+  p000  Module 4: Approach to shock  >  FIRST PERFORM ABCDE ASSESSMENT AND INTERVENE FOR LIFE-
+  p115  Module 4: Approach to shock  >  THREATENING CONDITIONS.
+  p116  Module 4: Approach to shock  >  GIVING FLUID IN SHOCK
+  p000  Module 4: Approach to shock  >  REASSESS IMMEDIATELY
+  p000  Module 4: Approach to shock  >  START IV FLUIDS
+  p000  Module 4: Approach to shock  >  AFTER BOLUS
+  p116  Module 4: Approach to shock  >  <30 MINUTES
+  p000  Module 4: Approach to shock  >  CONTINUE ORS
+  p116  Module 4: Approach to shock  >  VIA NG
+  p117  Module 4: Approach to shock  >  Postpartum Haemorrhage
+  p118  Module 4: Approach to shock  >  DO: MANAGEMENT OF SPECIFIC CONDITIONS
+  p122  Module 4: Approach to shock  >  CASE #1: ADULT SHOCK
+  p123  Module 4: Approach to shock  >  CASE #2: PAEDIATRIC SHOCK
+  p128  Module 5: Approach to altered mental status  >  (no heading)
+  p130  Module 5: Approach to altered mental status  >  ABCDE: KEY ELEMENTS FOR ALTERED MENTAL STATUS
+  p000  Module 5: Approach to altered mental status  >  ASK: KEY HISTORY FINDINGS FOR PATIENTS WITH ALTERED
+  p130  Module 5: Approach to altered mental status  >  MENTAL STATUS
+  p000  Module 5: Approach to altered mental status  >  CHECK: SECONDARY EXAMINATION FINDINGS IN ALTERED
+  p134  Module 5: Approach to altered mental status  >  MENTAL STATUS
+  p000  Module 5: Approach to altered mental status  >  POSSIBLE CAUSES OF ALTERED MENTAL STATUS
+  p137  Module 5: Approach to altered mental status  >  RAPIDLY REVERSIBLE CAUSES
+  p139  Module 5: Approach to altered mental status  >  OTHER CAUSES
+  p139  Module 5: Approach to altered mental status  >  ADDITIONAL CONSIDERATIONS IN CHILDREN
+  p140  Module 5: Approach to altered mental status  >  FIRST PERFORM ABCDE ASSESSMENT AND INTERVENE FOR LIFE-THREATENING
+  p000  Module 5: Approach to altered mental status  >  SPECIAL CONSIDERATIONS
+  p142  Module 5: Approach to altered mental status  >  MANAGEMENT OF ACTIVE CONVULSIONS
+  p145  Module 5: Approach to altered mental status  >  CASE #1: ADULT WITH ALTERED MENTAL STATUS
+  p146  Module 5: Approach to altered mental status  >  CASE #2: PAEDIATRIC PATIENT WITH ALTERED MENTAL STATUS
+  p147  Module 5: Approach to altered mental status  >  C. Pain
+  p147  Module 5: Approach to altered mental status  >  D. Naloxone
+  p147  Module 5: Approach to altered mental status  >  C. Nitroglycerin
+  p149  Module 5: Approach to altered mental status  >  WHO BASIC EMERGENCY CARE
+  p151  Module 5: Approach to altered mental status  >  TABLE OF CONTENTS: SKILLS
+  p152  Module 5: Approach to altered mental status  >  TABLE OF CONTENTS: SKILLS
+  p000  Module 5: Approach to altered mental status  >  REMEMBER...ALWAYS WEAR PROPER PPE PRIOR TO CARING FOR A PATIENT
+  p000  Module 5: Approach to altered mental status  >  AND PERFORMING ANY SKILL.
+  p000  Module 5: Approach to altered mental status  >  1. AIRWAY SKILL STATIONS
+  p153  Module 5: Approach to altered mental status  >  AIRWAY SKILL STATION: BASIC AIRWAY MANOEUVRES
+  p155  Module 5: Approach to altered mental status  >  AIRWAY SKILL STATION: MANAGEMENT OF CHOKING
+  p157  Module 5: Approach to altered mental status  >  AIRWAY SKILL STATION: AIRWAY SUCTIONING
+  p157  Module 5: Approach to altered mental status  >  AIRWAY SKILL STATION: BASIC AIRWAY DEVICE INSERTION
+  p158  Module 5: Approach to altered mental status  >  BASIC AIRWAY MANOEUVRES
+  p159  Module 5: Approach to altered mental status  >  MANAGEMENT OF CHOKING
+  p160  Module 5: Approach to altered mental status  >  BASIC AIRWAY DEVICE INSERTION
+  p000  Module 5: Approach to altered mental status  >  2. BREATHING SKILL STATIONS
+  p162  Module 5: Approach to altered mental status  >  BREATHING SKILL STATION: BREATHING EXAM
+  p162  Module 5: Approach to altered mental status  >  BREATHING SKILL STATION: GIVING SUPPLEMENTAL OXYGEN
+  p163  Module 5: Approach to altered mental status  >  BREATHING SKILL STATION: BAG-VALVE-MASK VENTILATION
+  p164  Module 5: Approach to altered mental status  >  BREATHING SKILL STATION: EMERGENCY NEEDLE DECOMPRESSION
+  p000  Module 5: Approach to altered mental status  >  BREATHING SKILL STATION: MANAGEMENT OF OPEN
+  p165  Module 5: Approach to altered mental status  >  PNEUMOTHORAX (SUCKING CHEST WOUND)
+  p000  Module 5: Approach to altered mental status  >  BREATHING SKILL STATION: HOW TO MAKE A SPACER FROM A
+  p166  Module 5: Approach to altered mental status  >  PLASTIC BOTTLE
+  p000  Module 5: Approach to altered mental status  >  3. CIRCULATION SKILL STATIONS
+  p169  Module 5: Approach to altered mental status  >  CIRCULATION SKILL STATION: CIRCULATION EXAM
+  p169  Module 5: Approach to altered mental status  >  CIRCULATION SKILL STATION EXAM: EXTERNAL BLEEDING
+  p171  Module 5: Approach to altered mental status  >  CIRCULATION SKILL: UTERINE MASSAGE FOR POSTPARTUM
+  p171  Module 5: Approach to altered mental status  >  Postpartum Haemorrhage
+  p173  Module 5: Approach to altered mental status  >  CIRCULATION SKILL: IV CANNULATION
+  p175  Module 5: Approach to altered mental status  >  SPECIAL CONDITIONS
+  p179  Module 5: Approach to altered mental status  >  SPECIAL CONSIDERATIONS:
+  p000  Module 5: Approach to altered mental status  >  4. EXTENDED PHYSICAL EXAMINATION SKILL STATIONS
+  p184  Module 5: Approach to altered mental status  >  EXTENDED PHYSICAL EXAMINATION SKILL STATION: NEUROLOGIC
+  p184  Module 5: Approach to altered mental status  >  AVPU Scale
+  p000  Module 5: Approach to altered mental status  >  EXTENDED PHYSICAL EXAM SKILL STATION: SECONDARY SURVEY
+  p185  Module 5: Approach to altered mental status  >  TRAUMA ASSESSMENT
+  p185  Module 5: Approach to altered mental status  >  HEAD-TO-TOE TRAUMA ASSESSMENT
+  p187  Module 5: Approach to altered mental status  >  5. IMMOBILIZATION SKILL STATIONS
+  p187  Module 5: Approach to altered mental status  >  IMMOBILIZATION SKILL STATION: CERVICAL SPINE IMMOBILIZATION
+  p188  Module 5: Approach to altered mental status  >  IMMOBILIZATION SKILL STATION: LOG ROLL
+  p189  Module 5: Approach to altered mental status  >  IMMOBILIZATION SKILL STATION: FULL SPINAL IMMOBILIZATION
+  p189  Module 5: Approach to altered mental status  >  IMMOBILIZATION SKILL STATION: POSITIONING OF THE PREGNANT
+  p190  Module 5: Approach to altered mental status  >  IMMOBILIZATION SKILL STATION: RECOVERY POSITION
+  p000  Module 5: Approach to altered mental status  >  IMMOBILIZATION SKILL STATION: FRACTURE IMMOBILIZATION
+  p191  Module 5: Approach to altered mental status  >  FRACTURE IMMOBILIZATION
+  p192  Module 5: Approach to altered mental status  >  FRACTURE IMMOBILIZATION: OPEN
+  p192  Module 5: Approach to altered mental status  >  IMMOBILIZATION SKILL STATION: APPLYING A PELVIC BINDER
+  p000  Module 5: Approach to altered mental status  >  6. WOUND MANAGEMENT SKILL STATIONS
+  p196  Module 5: Approach to altered mental status  >  WOUND MANAGEMENT: GENERAL WOUND MANAGEMENT
+  p196  Module 5: Approach to altered mental status  >  WOUND MANAGEMENT: BURN MANAGEMENT
+  p197  Module 5: Approach to altered mental status  >  ADULT BURN MANAGEMENT: DETERMINE TOTAL BODY SURFACE AREA (TBSA)
+  p198  Module 5: Approach to altered mental status  >  BURN MANAGEMENT: ESTIMATE DEPTH OF BURN
+  p199  Module 5: Approach to altered mental status  >  BURN MANAGEMENT: FLUID RESUSCITATION IN BURN INJURY
+  p199  Module 5: Approach to altered mental status  >  BURN MANAGEMENT: PARKLAND FORMULA CALCULATION FOR THE FIRST 24 HOURS
+  p200  Module 5: Approach to altered mental status  >  WOUND MANAGEMENT: SNAKE BITE BANDAGING AND
+  p201  Module 5: Approach to altered mental status  >  BURN MANAGEMENT
+  p207  Module 5: Approach to altered mental status  >  DESTINATION PLANNING
+  p217  Module 5: Approach to altered mental status  >  Large-bore IV
+  p218  Module 5: Approach to altered mental status  >  Parkland Formula
+  p223  Module 5: Approach to altered mental status  >  Basic Emergency Care
+  p225  Module 5: Approach to altered mental status  >  ABCDE APPROACH
+  p226  Module 5: Approach to altered mental status  >  SPECIAL CONSIDERATIONS IN THE ASSESSMENT OF CHILDREN
+  p226  Module 5: Approach to altered mental status  >  INFANTS AND CHILDREN HAVE DIFFICULTY MAINTAINING TEMPERATURE
+  p226  Module 5: Approach to altered mental status  >  DANGER SIGNS IN CHILDREN
+  p227  Module 5: Approach to altered mental status  >  APPROACH TO THE PATIENT WITH TRAUMA
+  p000  Module 5: Approach to altered mental status  >  SURGICAL SERVICE. PLAN EARLY.
+  p228  Module 5: Approach to altered mental status  >  MANAGEMENT OF SPECIFIC CONDITIONS
+  p228  Module 5: Approach to altered mental status  >  REMEMBER: INJURED PATIENTS WITH WOUNDS, INCLUDING BURNS AND OPEN FRACTURES, NEED TETANUS
+  p228  Module 5: Approach to altered mental status  >  HIGH-RISK MECHANISMS AND INJURIES
+  p000  Module 5: Approach to altered mental status  >  APPROACH TO THE PATIENT WITH DIFFICULTY
+  p229  Module 5: Approach to altered mental status  >  IN BREATHING
+  p230  Module 5: Approach to altered mental status  >  THE FOLLOWING ARE DANGER SIGNS IN CHILDREN WITH BREATHING COMPLAINTS:
+  p230  Module 5: Approach to altered mental status  >  FAST BREATHING MAY BE THE ONLY SIGN OF A SERIOUS BREATHING PROBLEM IN A CHILD.
+  p231  Module 5: Approach to altered mental status  >  APPROACH TO THE PATIENT WITH SHOCK
+  p232  Module 5: Approach to altered mental status  >  ASSESSING SHOCK IN CHILDREN
+  p232  Module 5: Approach to altered mental status  >  GIVING FLUID IN SHOCK
+  p000  Module 5: Approach to altered mental status  >  REASSESS IMMEDIATELY
+  p000  Module 5: Approach to altered mental status  >  START IV FLUIDS
+  p000  Module 5: Approach to altered mental status  >  AFTER BOLUS
+  p232  Module 5: Approach to altered mental status  >  <30 MINUTES
+  p000  Module 5: Approach to altered mental status  >  CONTINUE ORS
+  p232  Module 5: Approach to altered mental status  >  VIA NG
+  p000  Module 5: Approach to altered mental status  >  APPROACH TO THE PATIENT WITH ALTERED
+  p233  Module 5: Approach to altered mental status  >  MENTAL STATUS (AMS)
+  p233  Module 5: Approach to altered mental status  >  Key Findings from SAMPLE History and Secondary Exam
+  p234  Module 5: Approach to altered mental status  >  PAEDIATRIC CONSIDERATIONS
+  p237  Module 5: Approach to altered mental status  >  TRANSFER AND HANDOVER
+  p238  Module 5: Approach to altered mental status  >  Paediatric Considerations
+  p000  Module 5: Approach to altered mental status  >  ISBN 978-92-4-151308-1
+  p240  Module 5: Approach to altered mental status  >  World Health Organization
+
+===== imci-sick-infant-2019: 36 pages, 9 sections, 25 chunks (poppler-raw)
+  p005  -  >  (no heading)
+  p005  -  >  ASK THE MOTHER WHAT THE YOUNG INFANT’S PROBLEMS ARE.
+  p006  -  >  THEN, CHECK FOR JAUNDICE.
+  p007  -  >  IF YES, LOOK AND FEEL:
+  p008  -  >  THEN, CHECK THE YOUNG INFANT FOR HIV INFECTION.
+  p009  -  >  ASSESS BREASTFEEDING:
+  p010  -  >  LOOK, LISTEN, FEEL:
+  p011  -  >  THEN, CHECK THE YOUNG INFANT’S IMMUNIZATION STATUS.
+  p018  -  >  IF REFERRAL IS REFUSED OR NOT FEASIBLE, TREAT THE SICK YOUNG INFANT.
+
+===== iitt-adult (1 page, poppler-layout) — 1 chunk(s)
+
+===== iitt-pediatric (1 page, poppler-layout) — 1 chunk(s)
+
+===== iitt-reference-card (1 page, poppler-layout) — 1 chunk(s)

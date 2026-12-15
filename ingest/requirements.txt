@@ -1,0 +1,9 @@
+# Pinned to the versions measured for the 243 MB dependency tree on 15 Dec 2026.
+fastapi==0.162.5
+langchain==1.4.10
+langchain-core==1.7.7
+langchain-google-genai==4.4.3
+langchain-postgres==0.0.19
+psycopg[binary]==3.3.10
+pgvector==0.3.6
+pydantic==2.14.4

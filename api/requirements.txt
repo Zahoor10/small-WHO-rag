@@ -1,0 +1,9 @@
+# Runtime deps for the /api/ask service only.
+# The corpus build (poppler, PDF parsing) is deliberately not here: it runs
+# offline and must never enter the function bundle.
+fastapi==0.162.5
+pydantic==2.14.4
+langchain-core==1.7.7
+langchain-google-genai==4.4.3
+psycopg[binary]==3.3.10
+pgvector==0.3.6
