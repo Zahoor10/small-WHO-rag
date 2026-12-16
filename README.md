@@ -117,6 +117,12 @@ that the demo "only answers some questions".
 | **25 questions** | **live (dense + full-text, RRF)** | **18/20** | **13/20** | **4/5** | **0/20** |
 | 30 stranger questions | live | - | - | 7/8 | **0/14** |
 
+The stub row is reproducible with `python eval/run_eval.py` and no keys, and was
+re-run for this README. Every number that needs the live pipeline - the live rows, the stranger
+set, the gate calibration and the cold-start timings - needs the Gemini key and
+the Neon database, so those are as measured on the machine that built the
+project, not re-run here.
+
 The last column is the honest one: it counts every way an answer can fail to
 arrive (the score gate, the vocabulary gate, the model declining, the model
 timing out), not just the gate. Before the fixes below it was 6/18 on the
