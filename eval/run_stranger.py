@@ -41,11 +41,18 @@ def main() -> int:
     ap.add_argument("--k", type=int, default=6)
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0, help="0 = to the end")
-    ap.add_argument("--cache", default="/tmp/stranger-run.json")
+    ap.add_argument(
+        "--cache", default=None,
+        help="results cache; one file per store mode by default, so a stub "
+             "run cannot replay live rows",
+    )
     ap.add_argument("--fresh", action="store_true", help="ignore cached results")
     ap.add_argument("--pause", type=float, default=1.5,
                     help="seconds between questions; the free tier meters per minute")
     args = ap.parse_args()
+
+    if not args.cache:
+        args.cache = f"/tmp/stranger-run-{'live' if args.live else 'stub'}.json"
 
     if args.live:
         url = os.environ.get("DATABASE_URL")
