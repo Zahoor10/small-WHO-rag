@@ -1,5 +1,7 @@
 # Emergency care, quoted
 
+**Live: https://small-who-rag.vercel.app**
+
 A deployed retrieval system over published emergency-care and triage guidance.
 Ask a question, get the guidance quoted back with the document, section and page
 it came from, or an explicit refusal when the corpus does not cover it.
@@ -49,7 +51,7 @@ cd web && npm install && npm run dev
 | `DATABASE_URL_DIRECT` | ingest, schema | Optional. The non-pooled host. Not needed at this size: the schema and the ingest are single-transaction DDL and upserts, both fine through the pooler. Set it only if a future migration needs session state. |
 | `GOOGLE_API_KEY` | API, ingest | Gemini embeddings and generation. |
 | `RAG_STUB` | API | `1` forces the stub store even when the keys are present. |
-| `ANSWER_MODEL` | API | Defaults to `gemini-4-hydrogen`. |
+| `ANSWER_MODEL` | API | Defaults to `gemini-3.1-flash-lite`. |
 
 Without `DATABASE_URL` and `GOOGLE_API_KEY` the API runs on `JsonStubStore`:
 BM25 over the committed `data/chunks.jsonl`, plus an extractive answerer. That is
@@ -149,10 +151,6 @@ Deployed cold start, measured on a deployment that had never been invoked:
 `GET /api/health` 0.43s, first `POST /api/ask` 2.2s, warm ask 1.36s, of which
 retrieval is 0.19-0.21s.
 
-Repository: https://github.com/Zahoor10/small-WHO-rag
-Live URL: https://small-who-rag.vercel.app (the older 1hat-triage-rag.vercel.app
-domain is still attached to the same deployment and keeps working)
-
 Run `python eval/run_eval.py`. The eval set has 20 answerable questions with a
 gold anchor each and 5 that the corpus cannot answer. `python eval/check_gold.py`
 fails if a gold anchor stops resolving.
@@ -186,6 +184,20 @@ call is capped at 8 seconds wall clock instead of 29.
 space-less line from its spaced twin in the same document. One line, one chunk,
 one changed content hash, and the eval numbers did not move.
 
+## Tests
+
+```bash
+python eval/check_gold.py                 # every gold anchor still resolves in the index
+python eval/test_regressions.py           # the four invariants, stub store, no keys, ~2s
+python eval/test_regressions.py --live    # the same against the real pipeline, ~3 min, needs keys
+python eval/test_regressions.py --uploads # upload isolation
+```
+
+`check_gold.py` fails if a gold anchor stops matching a chunk. `test_regressions.py`
+covers the four things that must never come back: an answerable question with no
+answer, an out-of-scope question that gets answered, a number with a unit missing
+from the passages it cites, and the named failures in `docs/root-cause.md`.
+
 ## Layout
 
 ```
@@ -201,6 +213,9 @@ docs/       licence notice, limitations, port proof, why Python
 
 ## Licence
 
-The source documents are CC BY-NC-SA 3.0 IGO. Every chunk carries its licence
-and source URL, the API returns them with every citation, and the page footer
-shows the notice. See `docs/licence-notice.md`.
+The source code in this repository is MIT licensed. See [LICENSE](LICENSE).
+
+The five source documents are not covered by that licence: they are CC BY-NC-SA
+3.0 IGO. Every chunk carries its licence and source URL, the API returns them
+with every citation, and the page footer shows the notice. See
+`docs/licence-notice.md`.
