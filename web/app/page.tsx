@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Citation = {
   doc_id: string;
@@ -16,6 +16,7 @@ type Citation = {
   licence: string;
   licence_url: string;
   source_url: string;
+  origin: "corpus" | "upload";
 };
 
 type Outcome = "answered" | "approximate" | "degraded" | "refused";
@@ -34,6 +35,16 @@ type AskResponse = {
   latency_ms: number;
 };
 
+type UploadInfo = {
+  session_id: string;
+  filename: string;
+  pages: number;
+  chunks: number;
+  truncated: boolean;
+  expires_at: string;
+  max_asks: number;
+};
+
 const EXAMPLES = [
   "When should a sick young infant be referred urgently?",
   "What are the red criteria in the adult interagency triage tool?",
@@ -47,11 +58,54 @@ const SCOPE =
   "They do not cover drug formularies, conditions outside emergency care, or any national " +
   "guideline, so a question outside that scope is refused on purpose rather than guessed at.";
 
+const STORE_KEY = "triage-rag-session";
+
 export default function Page() {
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<AskResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [doc, setDoc] = useState<UploadInfo | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  // The session lives in this browser only; there are no accounts. It expires on
+  // the server two hours after upload, and the server deletes the rows then.
+  useEffect(() => {
+    const saved = window.localStorage.getItem(STORE_KEY);
+    if (!saved) return;
+    try {
+      const parsed = JSON.parse(saved) as UploadInfo;
+      if (new Date(parsed.expires_at).getTime() > Date.now()) setDoc(parsed);
+      else window.localStorage.removeItem(STORE_KEY);
+    } catch {
+      window.localStorage.removeItem(STORE_KEY);
+    }
+  }, []);
+
+  function remember(info: UploadInfo | null) {
+    setDoc(info);
+    if (info) window.localStorage.setItem(STORE_KEY, JSON.stringify(info));
+    else window.localStorage.removeItem(STORE_KEY);
+  }
+
+  async function upload(file: File) {
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.detail || `${res.status} ${res.statusText}`);
+      remember(payload as UploadInfo);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function ask(q: string) {
     setBusy(true);
@@ -61,10 +115,11 @@ export default function Page() {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, session_id: doc?.session_id ?? null }),
       });
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-      setResult(await res.json());
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.detail || `${res.status} ${res.statusText}`);
+      setResult(payload as AskResponse);
     } catch (err) {
       setError(err instanceof Error ? err.message : "request failed");
     } finally {
@@ -127,6 +182,63 @@ export default function Page() {
         ))}
       </ul>
 
+      <section className="upload">
+        {doc ? (
+          <div className="docBar">
+            <span>
+              Also answering from <strong>{doc.filename}</strong> ({doc.pages}{" "}
+              {doc.pages === 1 ? "page" : "pages"}, {doc.chunks}{" "}
+              {doc.chunks === 1 ? "passage" : "passages"}), your own upload, labelled
+              in the sources. The WHO corpus stays the default.
+            </span>
+            <span className="small">
+              Stored for this browser only, deleted at{" "}
+              {new Date(doc.expires_at).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+              , and capped at {doc.max_asks} questions.
+            </span>
+            <button type="button" className="ghost" onClick={() => remember(null)}>
+              Remove my document
+            </button>
+          </div>
+        ) : (
+          <label
+            className={`drop ${dragging ? "dragging" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file) void upload(file);
+            }}
+          >
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void upload(file);
+              }}
+            />
+            {uploading ? (
+              <span>Reading and indexing your PDF…</span>
+            ) : (
+              <span>
+                Drop a PDF here, or click to choose one, to answer from your document as
+                well as the WHO corpus. Up to 10 MB and 40 pages, kept for two hours.
+              </span>
+            )}
+          </label>
+        )}
+        {uploadError && <p className="error">{uploadError}</p>}
+      </section>
+
       {error && <p className="error">Request failed: {error}</p>}
 
       {result && (
@@ -160,16 +272,21 @@ export default function Page() {
               <h2>Sources</h2>
               <ol className="citations">
                 {result.citations.map((c, i) => (
-                  <li key={c.citation + i}>
+                  <li key={c.citation + i} className={c.origin === "upload" ? "uploaded" : ""}>
                     <div className="citeHead">
                       <span className="marker">[{i + 1}]</span>
                       <span className="citeText">{c.citation}</span>
+                      {c.origin === "upload" && <span className="badge upload">your document</span>}
                     </div>
                     <blockquote>{c.quote}</blockquote>
                     <div className="citeFoot">
-                      <a href={c.source_url} target="_blank" rel="noreferrer">
-                        Open the source document
-                      </a>
+                      {c.source_url ? (
+                        <a href={c.source_url} target="_blank" rel="noreferrer">
+                          Open the source document
+                        </a>
+                      ) : (
+                        <span className="small">Uploaded by you, not a WHO document</span>
+                      )}
                       <span className="small">
                         {c.licence} · score {c.score}
                       </span>

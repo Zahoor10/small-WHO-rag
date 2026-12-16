@@ -249,3 +249,57 @@ footer {
 textarea::placeholder {
   color: #9aa0a8;
 }
+
+.upload {
+  margin-top: 22px;
+}
+
+.drop {
+  display: block;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  background: #fcfcfd;
+}
+
+.drop.dragging {
+  border-color: var(--accent);
+  background: #f4f7fd;
+}
+
+.drop input {
+  display: none;
+}
+
+.docBar {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  background: #fff;
+}
+
+.docBar button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.badge.upload {
+  background: #eef3fb;
+  color: var(--accent);
+  border: 1px solid #cfdcf3;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.citations li.uploaded {
+  border-color: #cfdcf3;
+  background: #fbfcff;
+}

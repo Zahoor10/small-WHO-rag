@@ -7,3 +7,7 @@ langchain-core==1.7.7
 langchain-google-genai==4.4.3
 psycopg[binary]==3.3.10
 pgvector==0.3.6
+python-multipart==0.0.20
+# pypdf parses a visitor's uploaded PDF inside the function. Pure Python, no
+# system binaries, unlike the poppler build the corpus uses offline.
+pypdf==6.1.1

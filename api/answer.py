@@ -364,6 +364,7 @@ def _citations(retrieved: list[Retrieved], used: list[int] | None = None) -> lis
             licence=r.licence,
             licence_url=r.licence_url,
             source_url=r.source_url,
+            origin=r.origin,
         )
         for r in picked
     ]

@@ -76,6 +76,10 @@ class Retrieved:
     #: Cosine similarity of this chunk to the query. Only the dense arm can say
     #: "how close is this really", so this is what the refusal threshold reads.
     similarity: float | None = None
+    #: "corpus" for the WHO documents, "upload" for a visitor's own PDF. The UI
+    #: labels the difference, because an interviewer will ask which document an
+    #: answer came from.
+    origin: str = "corpus"
 
 
 class Store(Protocol):

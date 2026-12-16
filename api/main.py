@@ -13,11 +13,12 @@ contract work with nothing configured.
 from __future__ import annotations
 
 import time
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
+import uploads
 from answer import RED_FLAGS, build_answerer, compose
-from schemas import AskRequest, AskResponse, HealthResponse, SourceDocument
+from schemas import AskRequest, AskResponse, HealthResponse, SourceDocument, UploadResponse
 from store import make_store
 
 app = FastAPI(title="Triage RAG API", version="0.1.0")
@@ -64,11 +65,36 @@ def sources() -> list[SourceDocument]:
     return [SourceDocument(**row) for row in store().sources()]
 
 
+@app.post("/api/upload", response_model=UploadResponse)
+async def upload(file: UploadFile = File(...)) -> UploadResponse:
+    """Parse, chunk and embed a visitor's PDF against a fresh session.
+
+    The upload is additive: it lands in its own tables, keyed by the session, and
+    never touches the WHO corpus. See api/uploads.py for the caps.
+    """
+    data = await file.read()
+    try:
+        return UploadResponse(**uploads.create_session(file.filename or "document.pdf", data))
+    except uploads.UploadError as err:
+        raise HTTPException(status_code=400, detail=str(err)) from None
+
+
 @app.post("/api/ask", response_model=AskResponse)
 def ask(request: AskRequest) -> AskResponse:
     started = time.perf_counter()
     s = store()
     retrieved = s.search(request.question)
+    if request.session_id:
+        try:
+            extra = uploads.search_session(request.session_id, request.question, k=4)
+        except uploads.UploadError as err:
+            raise HTTPException(status_code=429, detail=str(err)) from None
+        if extra:
+            # One ranked list over both sources, so an upload can win the top slot
+            # when it is the better match. Origin travels with every citation.
+            retrieved = sorted(
+                retrieved + extra, key=lambda r: (r.similarity or 0.0), reverse=True
+            )[:6]
     latency_ms = int((time.perf_counter() - started) * 1000)
     return compose(request.question, retrieved, answerer(), s.mode, latency_ms)
 

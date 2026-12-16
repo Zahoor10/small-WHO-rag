@@ -25,6 +25,9 @@ Outcome = Literal["answered", "approximate", "degraded", "refused"]
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500, examples=["When should a sick young infant be referred urgently?"])
+    #: Set when the visitor uploaded a document; its chunks are searched alongside
+    #: the WHO corpus for this session only.
+    session_id: str | None = None
 
 
 class Citation(BaseModel):
@@ -43,6 +46,18 @@ class Citation(BaseModel):
     licence: str
     licence_url: str
     source_url: str
+    #: "corpus" for a WHO document, "upload" for the visitor's own file.
+    origin: Literal["corpus", "upload"] = "corpus"
+
+
+class UploadResponse(BaseModel):
+    session_id: str
+    filename: str
+    pages: int
+    chunks: int
+    truncated: bool = False
+    expires_at: str
+    max_asks: int
 
 
 class AskResponse(BaseModel):
