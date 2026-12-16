@@ -81,8 +81,19 @@ better match, and every citation carries `origin: "upload" | "corpus"` so the UI
 can label it. An upload citation reads "Uploaded document, `<filename>`, p. N"
 and its licence line says "Uploaded by the visitor; not a WHO document".
 
-Caps, all enforced in `api/uploads.py`: 10 MB, 40 pages, 80 chunks, 25 questions
+Caps, all enforced in `api/uploads.py`: 4.3 MB, 15 pages, 40 chunks, 25 questions
 per session, 2 hour expiry with expired sessions deleted on the next upload.
+
+Two of those numbers are smaller than the platform would allow, on purpose. The
+body cap is 4.3 MB because Vercel refuses a function request over 4.5 MB with a
+bare `413 FUNCTION_PAYLOAD_TOO_LARGE` before the app runs - measured: a 4.0 MB
+upload passed and 4.4 MB died at the platform, so the app's own 10 MB cap was
+fiction and its refusal was unreadable. The page and chunk caps are 15 and 40
+because every chunk costs one embedding call, and the free tier meters
+`embed_content` per minute and caps it at 1,000 requests per day: a burst of 80
+is refused outright. A 15-page upload is 15-20 calls and survives a demo; a
+40-page one does not. The cap is set by the bottleneck, not by what the platform
+would accept.
 A non-PDF, a password-protected file, a damaged file and a PDF with no text layer
 (a scan, which would need OCR) are each refused with a sentence a visitor can
 read. `eval/test_regressions.py --uploads` tests the isolation directly: a

@@ -264,7 +264,9 @@ export default function Page() {
             ) : (
               <span>
                 Drop a PDF here, or click to choose one, to answer from your document as
-                well as the WHO corpus. Up to 10 MB and 40 pages, kept for two hours.
+                well as the WHO corpus. Up to 4.3 MB, the first 15 pages and the first 40
+                passages, kept for two hours. The page cap is set by the embedding quota,
+                not by the PDF.
               </span>
             )}
           </label>

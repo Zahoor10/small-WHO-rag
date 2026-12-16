@@ -89,18 +89,32 @@ async def upload(file: UploadFile = File(...)) -> UploadResponse:
 def ask(request: AskRequest) -> AskResponse:
     started = time.perf_counter()
     s = store()
-    retrieved = s.search(request.question)
+    # The session is checked before any embedding call: a spent session or an
+    # expired one should say so immediately, not after paying for a query.
+    extra = []
     if request.session_id:
         try:
             extra = uploads.search_session(request.session_id, request.question, k=4)
+        except uploads.QuotaError as err:
+            raise HTTPException(status_code=429, detail=str(err)) from None
         except uploads.UploadError as err:
             raise HTTPException(status_code=400, detail=str(err)) from None
-        if extra:
-            # One ranked list over both sources, so an upload can win the top slot
-            # when it is the better match. Origin travels with every citation.
-            retrieved = sorted(
-                retrieved + extra, key=lambda r: (r.similarity or 0.0), reverse=True
-            )[:6]
+    try:
+        retrieved = s.search(request.question)
+    except Exception as err:  # noqa: BLE001 - the embedding quota is a real limit
+        if "RESOURCE_EXHAUSTED" in str(err) or "429" in str(err):
+            raise HTTPException(
+                status_code=503,
+                detail="the embedding service is rate limited right now, so nothing could be "
+                "searched. Try again in a minute.",
+            ) from None
+        raise
+    if extra:
+        # One ranked list over both sources, so an upload can win the top slot when
+        # it is the better match. Origin travels with every citation.
+        retrieved = sorted(
+            retrieved + extra, key=lambda r: (r.similarity or 0.0), reverse=True
+        )[:6]
     latency_ms = int((time.perf_counter() - started) * 1000)
     return compose(request.question, retrieved, answerer(), s.mode, latency_ms)
 

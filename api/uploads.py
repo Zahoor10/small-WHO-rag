@@ -35,8 +35,15 @@ from datetime import datetime, timedelta, timezone
 #: and a 4,615,462-byte one is refused by the platform with FUNCTION_PAYLOAD_TOO_LARGE,
 #: so the platform's ceiling is 4.5 MB decimal including multipart overhead.
 MAX_BYTES = 4_300_000
-MAX_PAGES = 40
-MAX_CHUNKS = 80
+#: 15 pages and 40 chunks, not 40 and 80. The binding constraint is the free
+#: embedding tier, not the platform: every chunk costs one embedding call, and the
+#: free tier meters embed_content per minute and caps it per day (1,000 requests,
+#: measured: a burst of 80 is refused outright and the day's budget is spent by a
+#: morning of testing). A 15-page upload is 15-20 embedding calls, which survives a
+#: demo; a 40-page one does not. Say this out loud if asked why the caps are low:
+#: the cap is set by the bottleneck, not by what the platform would allow.
+MAX_PAGES = 15
+MAX_CHUNKS = 40
 MAX_ASKS = 25
 SESSION_HOURS = 2
 CHUNK_CHARS = 1800
@@ -75,6 +82,11 @@ CREATE INDEX IF NOT EXISTS upload_chunks_vec ON upload_chunks
 
 class UploadError(Exception):
     """A refusal the visitor can read, not a stack trace."""
+
+
+class QuotaError(UploadError):
+    """The session has used its question allowance. Its own class so the endpoint
+    can answer 429 for a rate cap and 400 for a bad request."""
 
 
 def _connect():
@@ -318,7 +330,7 @@ def search_session(session_id: str, question: str, k: int = 4):
             "only. Upload the PDF again to include it."
         )
     if state["asks"] >= MAX_ASKS:
-        raise UploadError(
+        raise QuotaError(
             f"this session has used its {MAX_ASKS} questions; upload the document again to continue"
         )
     vector = _embed_query(question)
