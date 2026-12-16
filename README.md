@@ -149,6 +149,7 @@ Deployed cold start, measured on a deployment that had never been invoked:
 `GET /api/health` 0.43s, first `POST /api/ask` 2.2s, warm ask 1.36s, of which
 retrieval is 0.19-0.21s.
 
+Repository: https://github.com/Zahoor10/small-WHO-rag
 Live URL: https://1hat-triage-rag.vercel.app
 
 Run `python eval/run_eval.py`. The eval set has 20 answerable questions with a
