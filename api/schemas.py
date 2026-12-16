@@ -6,6 +6,10 @@ than described in a README:
 * every answer carries the passages it came from, with document, section and the
   page the passage is printed on;
 * a refusal is a normal, typed outcome, not an error and not an empty string;
+* ``outcome`` says what the visitor actually got, which is not the same as
+  ``refused``: a summary whose sentences lost their markers is still an answer
+  (``approximate``), and a model that never replied still leaves the passages
+  (``degraded``);
 * the red-flag line is always present, because the UI must never have to decide
   whether to show it.
 """
@@ -15,6 +19,8 @@ from __future__ import annotations
 from typing import Literal
 
 from pydantic import BaseModel, Field
+
+Outcome = Literal["answered", "approximate", "degraded", "refused"]
 
 
 class AskRequest(BaseModel):
@@ -44,6 +50,12 @@ class AskResponse(BaseModel):
     citations: list[Citation]
     refused: bool
     refusal_reason: str | None = None
+    #: What the visitor got: a grounded answer, an answer whose summary lost its
+    #: passage markers, passages with no summary, or a refusal.
+    outcome: Outcome = "answered"
+    #: Short, human-readable caveats the UI shows beside the answer, e.g. that the
+    #: summary carried no markers. Empty on a clean grounded answer.
+    notes: list[str] = Field(default_factory=list)
     #: True when the retrieved passages describe an emergency presentation, so
     #: the UI can make the red-flag line unmissable rather than merely present.
     escalate: bool

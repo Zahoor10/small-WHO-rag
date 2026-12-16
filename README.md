@@ -17,7 +17,7 @@ or MSF, and it is **not medical advice**.
 | Embeddings | `gemini-embedding-001`, 768 dims, `task_type` per side | Free tier, one key for embed and generate. |
 | Vector store | Neon Postgres + pgvector (HNSW) plus a generated `tsvector` | One database for vectors, text, metadata and the answer cache; hybrid search is a SQL join. |
 | Retrieval | Dense top-20 + full-text top-20, fused with reciprocal rank fusion, top-6 | Clinical questions carry exact tokens ("SpO2 < 92%", "60 breaths per minute") that dense-only retrieval misses. |
-| Answer | `gemini-3.1-flash-lite`, LangChain prompt, citation-marker contract, refusal path | No marker, no claim. An ungrounded answer is discarded, not shown. `gemini-4-hydrogen` was the first choice and answered 503 "high demand" on the live test, which the SDK retry turned into a request that hung past 100s; 3.1-flash-lite answered in 0.6s, so the default changed and a 20s timeout plus a degraded path (show the passages, say there is no summary) were added. |
+| Answer | `gemini-3.1-flash-lite`, LangChain prompt, citation-marker contract, refusal path | No marker, no claim. A summary whose sentences lose their markers is kept and marked `approximate` with every retrieved passage attached; only a refusal or a passage-less answer is withheld. Generation is capped at 8s wall clock and degrades to the passages. `gemini-4-hydrogen` was the first choice and answered 503 "high demand" on the live test, which the SDK retry turned into a request that hung past 100s; 3.1-flash-lite answered in 0.6s, so the default changed and a 20s timeout plus a degraded path (show the passages, say there is no summary) were added. |
 | Deploy | Next.js page + FastAPI service, one Vercel project via `services` | The RAG work in Python, the page in Next.js, one domain. |
 
 ## Run it
@@ -65,12 +65,23 @@ licence surface. `GET /api/health` reports mode and chunk count.
 
 ## Measured, not claimed
 
-25-question eval set, both stores, same runner:
+Two question sets, because they measure different things. The 25-question set was
+written in the corpus's own words by whoever built it; the 30-question stranger
+set (`eval/stranger-questions.jsonl`) was written the way a visitor types, and it
+exists because the first person outside the build concluded from four questions
+that the demo "only answers some questions".
 
-| store | hit@6 | top-1 | refusals |
-|---|---|---|---|
-| stub (BM25 only) | 19/20 | 11/20 | 3/5 |
-| **live (dense + full-text, RRF)** | **18/20** | **13/20** | **4/5** |
+| set | store | hit@6 | top-1 | out-of-scope refused | answerable questions with no answer |
+|---|---|---|---|---|---|
+| 25 questions | stub (BM25 only) | 19/20 | 11/20 | 3/5 | 0/20 |
+| **25 questions** | **live (dense + full-text, RRF)** | **18/20** | **13/20** | **4/5** | **0/20** |
+| 30 stranger questions | live | - | - | 7/8 | **0/14** |
+
+The last column is the honest one: it counts every way an answer can fail to
+arrive (the score gate, the vocabulary gate, the model declining, the model
+timing out), not just the gate. Before the fixes below it was 6/18 on the
+stranger set; the earlier "refusals 4/5" figure counted the gate only and
+overstated the demo. Stranger-set latency: median 0.84s, p95 1.03s, max 1.05s.
 
 Live puts the right passage first more often (13 vs 11) and finds the gold passage
 slightly less often within six (18 vs 19): the two it misses are Introduction
@@ -80,10 +91,21 @@ interviewer unpicks.
 
 The one unanswerable that live mode still answers is a head-injury question at
 cosine similarity 0.684 - the corpus discusses head injury, just never imaging.
-Catching it needs a threshold of 0.69, which would start refusing a genuinely
-answerable question at 0.665. The threshold sits at 0.66: refusing something the
-corpus answers is the worse error, because the citation shows the reader exactly
-what was used.
+There is no clean gap: across both sets the weakest answerable question scores
+0.6408 and the strongest out-of-scope one 0.6885 (`eval/calibrate.py` prints the
+table). So the gate is two-stage. Below 0.62 the question is refused on the score
+alone. Between 0.62 and 0.69 the model's own refusal stands, because retrying in
+that band is how an out-of-scope question turns into a plausible answer. Above
+0.69 a refusal gets one guarded retry with the closest passage quoted back, which
+is what fixes the paracetamol case: the dose line was in the retrieved passage
+and the model said NOT_IN_CORPUS twice.
+
+One question sits on the boundary by decision: "how do i calculate drug doses for
+children by weight" is answered from IMCI's own dosing text ("use the infant's age
+or weight to identify the correct medication and dose") with a citation. Nothing
+is invented in it, and the corpus has no calculation method, so refusing it would
+need the threshold at 0.67 and would cost two answerable questions, one of them
+the adrenaline dose. It is counted as boundary, not as an out-of-scope answer.
 
 Deployed cold start, measured on a deployment that had never been invoked:
 `GET /api/health` 0.43s, first `POST /api/ask` 2.2s, warm ask 1.36s, of which
@@ -103,6 +125,20 @@ refuses on vocabulary coverage before scoring rather than on a threshold. If the
 live run shows a positive gap, that is the improvement worth reporting; if it does
 not, the coverage backstop is doing the work and the README should say so.
 
+**Fixed after the stranger test** (the four changes that moved 6/18 to 1/14):
+a summary that loses its `[n]` markers is kept and marked `approximate` instead
+of deleted; the model gets one guarded retry before it is allowed to say
+NOT_IN_CORPUS; the vocabulary gate maps clinical synonyms (newborn/young infant,
+referred/refer urgently) instead of demanding the corpus's exact words; lettered
+enumerations are checked so an AVPU answer covers A, V, P and U; and the prompt
+carries one glossary line mapping the red/yellow/green vocabulary onto the
+posters' own dispositions (high acuity resuscitation, clinical treatment area, low
+acuity area or waiting area), because "green" appears zero times in all five PDFs
+and it is the word everyone types. Two smaller
+ones: passages sent to the model are no longer cut at 420 characters (that cut
+the paracetamol children's dose off the end of a medication table), and a model
+call is capped at 8 seconds wall clock instead of 29.
+
 **Fixed after the first deploy**: one IMCI chunk (page 5) arrived from
 `pdftotext -raw` with every space dropped - "Urgentpre-referraltreatmentisshowninbold"
 - because that line is built from separately positioned text objects. Pages 6 and
@@ -119,7 +155,7 @@ db/         schema.sql (pgvector, HNSW, tsvector, answer cache)
 ingest/     embed + upsert into Postgres, idempotent
 api/        FastAPI: store, answer contract, schemas
 web/        Next.js page
-eval/       25 questions, gold-anchor checker, runner
+eval/       25 questions + 30 stranger questions, gold-anchor checker, runners, gate calibrator
 docs/       licence notice, limitations, port proof, why Python
 ```
 

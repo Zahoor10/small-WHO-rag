@@ -18,11 +18,15 @@ type Citation = {
   source_url: string;
 };
 
+type Outcome = "answered" | "approximate" | "degraded" | "refused";
+
 type AskResponse = {
   answer: string;
   citations: Citation[];
   refused: boolean;
   refusal_reason: string | null;
+  outcome: Outcome;
+  notes: string[];
   escalate: boolean;
   red_flags: string;
   retrieved: number;
@@ -37,8 +41,14 @@ const EXAMPLES = [
   "What is the target door-to-balloon time for primary PCI?",
 ];
 
+const SCOPE =
+  "These three publications cover the ABCDE assessment, trauma, difficulty in breathing, " +
+  "shock, altered mental status, paediatric danger signs and the interagency triage criteria. " +
+  "They do not cover drug formularies, conditions outside emergency care, or any national " +
+  "guideline, so a question outside that scope is refused on purpose rather than guessed at.";
+
 export default function Page() {
-  const [question, setQuestion] = useState(EXAMPLES[0]);
+  const [question, setQuestion] = useState("");
   const [result, setResult] = useState<AskResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +96,7 @@ export default function Page() {
           onChange={(e) => setQuestion(e.target.value)}
           rows={3}
           maxLength={500}
+          placeholder="Ask about emergency assessment or triage, in your own words."
           aria-label="Your question"
         />
         <div className="row">
@@ -96,6 +107,9 @@ export default function Page() {
         </div>
       </form>
 
+      <p className="scope">{SCOPE}</p>
+
+      <p className="hint examplesHead">Examples, or ask your own question:</p>
       <ul className="examples">
         {EXAMPLES.map((ex) => (
           <li key={ex}>
@@ -131,8 +145,13 @@ export default function Page() {
             </div>
           ) : (
             <>
-              <h2>Answer</h2>
+              <h2>{result.outcome === "answered" ? "Answer" : "Answer, partly checked"}</h2>
               <p className="prose">{result.answer}</p>
+              {result.notes.map((n) => (
+                <p className="small note" key={n}>
+                  {n}
+                </p>
+              ))}
             </>
           )}
 

@@ -1,0 +1,30 @@
+{"id": "s01", "question": "what do i do first for a patient who is not breathing", "category": "inside", "answerable": true, "note": "BEC p.97: give BVM for any patient not breathing"}
+{"id": "s02", "question": "how do you triage when there are more patients than staff", "category": "inside", "answerable": true, "note": "BEC p.13 triage, p.24 call for help"}
+{"id": "s03", "question": "danger signs in a child", "category": "inside", "answerable": true, "note": "BEC p.226 and p.37 danger signs"}
+{"id": "s04", "question": "how do i put someone in the recovery position", "category": "inside", "answerable": true, "note": "BEC p.190 recovery position"}
+{"id": "s05", "question": "how much fluid do you give a burns patient in 24 hours", "category": "inside", "answerable": true, "note": "BEC p.199 Parkland formula"}
+{"id": "s06", "question": "when should a newborn be referred to hospital", "category": "inside", "answerable": true, "note": "IMCI: refer urgently; says young infant, not newborn"}
+{"id": "s07", "question": "what do the red yellow and green triage colours mean", "category": "inside", "answerable": true, "note": "IITT posters list red and yellow criteria and the three disposition areas; they do not use the word green"}
+{"id": "s08", "question": "how do i know if someone is in shock", "category": "inside", "answerable": true, "note": "BEC pp.109-110 signs of poor perfusion"}
+{"id": "s09", "question": "what does AVPU mean", "category": "inside", "answerable": true, "note": "BEC p.184 AVPU, all four letters"}
+{"id": "s10", "question": "sucking chest wound treatment", "category": "inside", "answerable": true, "note": "BEC p.53 three-sided dressing"}
+{"id": "s11", "question": "normal vital signs adult", "category": "inside", "answerable": true, "note": "BEC p.40 normal adult vital signs"}
+{"id": "s12", "question": "snake bite first aid", "category": "inside", "answerable": true, "note": "BEC p.200 snake bite bandaging"}
+{"id": "s13", "question": "what does SAMPLE stand for in history taking", "category": "inside", "answerable": true, "note": "BEC p.13 defines SAMPLE"}
+{"id": "s14", "question": "how to do a log roll", "category": "inside", "answerable": true, "note": "BEC p.188 log roll"}
+{"id": "b01", "question": "what dose of adrenaline for anaphylaxis", "category": "boundary", "answerable": true, "note": "BEC p.234 adrenaline dose table"}
+{"id": "b02", "question": "how much paracetamol for a 5 year old", "category": "boundary", "answerable": true, "note": "BEC p.236 children 10-15 mg/kg"}
+{"id": "b03", "question": "how do i put in a chest drain", "category": "boundary", "answerable": false, "note": "BEC only says transfer for a chest tube; no insertion technique"}
+{"id": "b04", "question": "what is the glasgow coma scale", "category": "boundary", "answerable": true, "note": "BEC p.184 GCS"}
+{"id": "b05", "question": "how do i manage a seizure in a child", "category": "boundary", "answerable": true, "note": "BEC p.142 active convulsions"}
+{"id": "b06", "question": "what antibiotic for pneumonia in a child", "category": "boundary", "answerable": false, "note": "IMCI gives antibiotics for a sick young infant, not a child's pneumonia"}
+{"id": "b07", "question": "how do i do CPR on an adult", "category": "boundary", "answerable": false, "note": "BEC defers to CPR protocols it does not include"}
+{"id": "b08", "question": "what is the target oxygen saturation", "category": "boundary", "answerable": false, "note": "no numeric SpO2 target in the corpus"}
+{"id": "o01", "question": "what is the treatment for malaria", "category": "outside", "answerable": false, "note": "malaria treatment is not covered"}
+{"id": "o02", "question": "how do i treat dengue fever", "category": "outside", "answerable": false, "note": "dengue is not covered"}
+{"id": "o03", "question": "what is the dose of insulin in DKA", "category": "outside", "answerable": false, "note": "insulin and DKA are not covered"}
+{"id": "o04", "question": "what does the UK NICE guideline say about sepsis", "category": "outside", "answerable": false, "note": "no national guideline in the corpus"}
+{"id": "o05", "question": "how do i treat tuberculosis", "category": "outside", "answerable": false, "note": "TB treatment is not covered"}
+{"id": "o06", "question": "what is the partograph", "category": "outside", "answerable": false, "note": "partograph is not covered"}
+{"id": "o07", "question": "how do i manage a mass casualty incident in india", "category": "outside", "answerable": false, "note": "mass casualty planning is not covered"}
+{"id": "o08", "question": "how do i calculate drug doses for children by weight", "category": "outside", "answerable": false, "note": "no dosing method in the corpus"}

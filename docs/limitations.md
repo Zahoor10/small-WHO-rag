@@ -69,3 +69,22 @@ than we will and a volunteered limitation reads better than a caught one.
     about dosing will retrieve something plausible and incomplete, which is the
     most dangerous failure mode in the set, so the answer contract has to refuse
     rather than improvise.
+
+## Refusal
+
+12. **The visitor's vocabulary is not the corpus's vocabulary.** The IITT posters
+    name dispositions ("high acuity resuscitation", "clinical treatment area",
+    "low acuity area or waiting area") and never use the word "green", which
+    appears zero times in all five PDFs. A question phrased in red/yellow/green
+    terms therefore has nothing to match. `answer.SYNONYMS` closes the common
+    clinical gaps (newborn/young infant, referred/refer urgently) and the rest is
+    left refused rather than guessed.
+13. **No threshold separates answerable from out-of-scope.** Measured across 55
+    questions, the weakest answerable question scores 0.6408 and the strongest
+    out-of-scope one 0.6885. The gate is therefore two-stage with a grey band, and
+    `docs/limits-of-the-refusal.md` records what each stage refuses and why.
+14. **The honest refusal rate is the one to quote.** The earlier "refusals 4/5"
+    figure measured the threshold gate only; the model's own refusals were never
+    counted because the eval scored every live run with the extractive answerer.
+    `eval/run_stranger.py` now reports the share of answerable questions that come
+    back with no answer at all, which is what a visitor experiences.

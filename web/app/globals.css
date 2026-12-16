@@ -229,3 +229,23 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
+
+.scope {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+.examplesHead {
+  margin: 22px 0 0;
+}
+
+.note {
+  margin: 6px 0 0;
+}
+
+textarea::placeholder {
+  color: #9aa0a8;
+}

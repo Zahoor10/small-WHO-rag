@@ -22,6 +22,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +36,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, default=6)
     ap.add_argument("--live", action="store_true", help="use Postgres + Gemini instead of the stub")
+    ap.add_argument("--pause", type=float, default=1.5,
+                    help="seconds between questions; the free tier meters per minute")
     args = ap.parse_args()
 
     if args.live:
@@ -60,18 +63,29 @@ def main() -> int:
 
     # Refusal is scored through the same code path the API uses (compose), not by
     # reading the store directly. Otherwise the eval measures retrieval and calls
-    # it refusal. The extractive answerer keeps this free of model calls.
-    answerer = build_answerer("stub")
+    # it refusal. In --live this now runs the real answerer, because the model's
+    # own refusals are part of what a visitor experiences: the earlier version
+    # scored every live run with the extractive stub and so never saw them.
+    answerer = build_answerer("live" if args.live else "stub")
     hits = rank1 = answerable = 0
     refused_ok = unanswerable = 0
+    ans_refused_honest = ans_passages_only = 0
     ans_scores: list[float] = []
     un_scores: list[float] = []
     rows: list[str] = []
 
     for q in questions:
+        if args.live and args.pause:
+            time.sleep(args.pause)
         retrieved = store.search(q["question"], k=args.k)
         ids = [r.id for r in retrieved]
-        top_score = retrieved[0].score if retrieved else 0.0
+        # In live mode the ordering score is an RRF rank with three possible
+        # values; the confidence the gate reads is cosine similarity.
+        top_score = (
+            (retrieved[0].similarity or 0.0)
+            if (store.mode == "live" and retrieved)
+            else (retrieved[0].score if retrieved else 0.0)
+        )
 
         response = compose(q["question"], retrieved, answerer, store.mode, 0)
 
@@ -88,6 +102,10 @@ def main() -> int:
 
         answerable += 1
         ans_scores.append(top_score)
+        if response.outcome == "refused":
+            ans_refused_honest += 1
+        elif response.outcome == "degraded":
+            ans_passages_only += 1
         gold_ids = [
             c["id"]
             for c in chunks
@@ -106,6 +124,10 @@ def main() -> int:
     print(
         f"\nhit@{args.k}: {hits}/{answerable}   top-1: {rank1}/{answerable}   "
         f"refusals: {refused_ok}/{unanswerable}   ({label})"
+    )
+    print(
+        f"answerable questions with no answer at all: {ans_refused_honest}/{answerable}"
+        f"   (passages only, no summary: {ans_passages_only})"
     )
     if ans_scores and un_scores:
         low, high = min(ans_scores), max(un_scores)
