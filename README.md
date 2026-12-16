@@ -117,17 +117,27 @@ that the demo "only answers some questions".
 | **25 questions** | **live (dense + full-text, RRF)** | **18/20** | **13/20** | **4/5** | **0/20** |
 | 30 stranger questions | live | - | - | 7/8 | **0/14** |
 
-The stub row is reproducible with `python eval/run_eval.py` and no keys, and was
-re-run for this README. Every number that needs the live pipeline - the live rows, the stranger
-set, the gate calibration and the cold-start timings - needs the Gemini key and
-the Neon database, so those are as measured on the machine that built the
-project, not re-run here.
+Every row in that table was re-measured on 16 December 2026 against commit
+`48e1025`, the code that is deployed, with `python eval/run_eval.py --live` and
+`python eval/run_stranger.py --live`; the stub row needs no keys. A request that
+hits a transient rate limit is stored as `degraded` (passages, no summary) and
+re-asked rather than counted, so the table reflects completed requests. The
+gate's calibration (0.6408 / 0.6885 below) was re-run the same day. The
+deployed cold-start timings further down were measured earlier, on the
+deployment's first request, and were not re-run here.
 
 The last column is the honest one: it counts every way an answer can fail to
 arrive (the score gate, the vocabulary gate, the model declining, the model
 timing out), not just the gate. Before the fixes below it was 6/18 on the
 stranger set; the earlier "refusals 4/5" figure counted the gate only and
-overstated the demo. Stranger-set latency: median 0.84s, p95 1.03s, max 1.05s.
+overstated the demo.
+
+Latency on the live path, search plus answer in one request: 25-question set
+median 0.86s, p95 1.05s, max 2.21s; stranger set median 0.84s, p95 0.92s, max
+0.94s. The 25-question maximum is the first request of the run on a cold
+function, not a steady-state number. The stub answerer scores the stranger set in
+about 2ms, answers 25 of 30 and lets 4 of the 8 out-of-scope questions through,
+which is the gap the live path exists to close.
 
 Live puts the right passage first more often (13 vs 11) and finds the gold passage
 slightly less often within six (18 vs 19): the two it misses are Introduction
