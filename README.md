@@ -60,7 +60,34 @@ how it runs locally with nothing configured.
 
 `POST /api/ask` returns `answer`, `citations[]` (each with document, section,
 pages, the quoted passage, licence and source URL), `refused` with a reason,
-`escalate`, and the fixed `red_flags` line. `GET /api/sources` returns the
+`escalate`, and the fixed `red_flags` line.
+
+## Uploading your own document
+
+The WHO corpus is the default. A visitor can add one PDF on top of it, and the
+answer says which document it came from.
+
+`POST /api/upload` (multipart) parses the PDF with `pypdf` inside the function,
+chunks it with a paragraph-packing splitter (1,800 characters, 180 overlap, so a
+list stays with its lead-in), embeds it with the same model the corpus uses, and
+stores it in `upload_sessions` and `upload_chunks` keyed by a session id. The
+browser keeps that id in local storage; there are no accounts.
+
+Isolation is structural, not a promise: nothing in the upload path can write to
+`chunks`, so an upload cannot pollute the shared corpus. Retrieval runs the
+corpus search as usual, runs the session search on top, and merges the two by
+cosine similarity, keeping six. An upload can win the top slot when it is the
+better match, and every citation carries `origin: "upload" | "corpus"` so the UI
+can label it. An upload citation reads "Uploaded document, `<filename>`, p. N"
+and its licence line says "Uploaded by the visitor; not a WHO document".
+
+Caps, all enforced in `api/uploads.py`: 10 MB, 40 pages, 80 chunks, 25 questions
+per session, 2 hour expiry with expired sessions deleted on the next upload.
+A non-PDF, a password-protected file, a damaged file and a PDF with no text layer
+(a scan, which would need OCR) are each refused with a sentence a visitor can
+read. `eval/test_regressions.py --uploads` tests the isolation directly: a
+session sees its own chunks, cannot see another session's, and a corpus-only
+search never returns an uploaded one. `GET /api/sources` returns the
 licence surface. `GET /api/health` reports mode and chunk count.
 
 ## Measured, not claimed
@@ -155,7 +182,7 @@ db/         schema.sql (pgvector, HNSW, tsvector, answer cache)
 ingest/     embed + upsert into Postgres, idempotent
 api/        FastAPI: store, answer contract, schemas
 web/        Next.js page
-eval/       25 questions + 30 stranger questions, gold-anchor checker, runners, gate calibrator
+eval/       25 + 30 questions, runners, gate calibrator, regression tests
 docs/       licence notice, limitations, port proof, why Python
 ```
 

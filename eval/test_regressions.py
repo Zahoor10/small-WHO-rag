@@ -211,18 +211,79 @@ def run(live: bool, subset: str) -> int:
     return 0
 
 
+def check_upload_isolation() -> int:
+    """An upload must be invisible outside its own session.
+
+    The guarantee the brief asks for - nothing a visitor uploads can pollute the
+    shared corpus - tested rather than asserted. Needs the database.
+    """
+    import uploads
+    from store import PostgresHybridStore
+
+    if not os.environ.get("DATABASE_URL"):
+        print("upload isolation: skipped (no DATABASE_URL)")
+        return 0
+    failures: list[str] = []
+    data = (ROOT / "data" / "iitt_reference_card.pdf").read_bytes()
+    question = "what are the high risk criteria for a snake bite"
+
+    first = uploads.create_session("isolation-a.pdf", data)
+    second = uploads.create_session("isolation-b.pdf", data)
+    try:
+        mine = uploads.search_session(first["session_id"], question, k=3)
+        if not mine:
+            failures.append("session search returned nothing for its own document")
+        if any(r.origin != "upload" for r in mine):
+            failures.append("a session search returned a chunk not marked as an upload")
+        if any(not r.doc_id.endswith(first["session_id"]) for r in mine):
+            failures.append("a session search returned another session's chunk")
+
+        theirs = uploads.search_session(second["session_id"], question, k=3)
+        if any(r.doc_id.endswith(first["session_id"]) for r in theirs):
+            failures.append("one session can see another session's chunks")
+
+        store = PostgresHybridStore(os.environ["DATABASE_URL"])
+        plain = store.search(question, k=6)
+        if any(r.doc_id.startswith("upload:") for r in plain):
+            failures.append("a corpus-only search returned an uploaded chunk")
+    finally:
+        with uploads._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM upload_sessions WHERE id = ANY(%s)",
+                ([first["session_id"], second["session_id"]],),
+            )
+
+    print("upload isolation: " + ("FAILED" if failures else "holds"))
+    for failure in failures:
+        print("  - " + failure)
+    return 1 if failures else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--uploads", action="store_true", help="also test upload isolation")
     ap.add_argument("--subset", choices=("all", "known"), default="all")
     args = ap.parse_args()
-    return run(args.live, args.subset)
+    code = run(args.live, args.subset)
+    if args.uploads:
+        code |= check_upload_isolation()
+    return code
 
 
 # pytest entry points
 def test_contract_and_corpus() -> None:
     """Fast, no keys: the API contract answers what it can and the corpus is intact."""
     assert run(False, "all") == 0
+
+
+def test_upload_isolation() -> None:
+    """An upload is invisible outside its own session. Skipped without a database."""
+    import pytest
+
+    if not os.environ.get("DATABASE_URL"):
+        pytest.skip("needs DATABASE_URL")
+    assert check_upload_isolation() == 0
 
 
 def test_live_invariants() -> None:
