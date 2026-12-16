@@ -55,7 +55,11 @@ class UploadResponse(BaseModel):
     filename: str
     pages: int
     chunks: int
+    #: True when the chunk cap stopped indexing before the end of the document.
     truncated: bool = False
+    #: True when the page cap stopped it, so the visitor is told which pages are in.
+    pages_truncated: bool = False
+    total_pages: int = 0
     expires_at: str
     max_asks: int
 

@@ -77,6 +77,12 @@ async def upload(file: UploadFile = File(...)) -> UploadResponse:
         return UploadResponse(**uploads.create_session(file.filename or "document.pdf", data))
     except uploads.UploadError as err:
         raise HTTPException(status_code=400, detail=str(err)) from None
+    except Exception as err:  # noqa: BLE001 - a visitor gets a sentence, not a stack trace
+        raise HTTPException(
+            status_code=503,
+            detail=f"the upload failed on the server ({type(err).__name__}). Try again, "
+            "and if it keeps failing, a shorter document will usually get through.",
+        ) from None
 
 
 @app.post("/api/ask", response_model=AskResponse)
@@ -88,7 +94,7 @@ def ask(request: AskRequest) -> AskResponse:
         try:
             extra = uploads.search_session(request.session_id, request.question, k=4)
         except uploads.UploadError as err:
-            raise HTTPException(status_code=429, detail=str(err)) from None
+            raise HTTPException(status_code=400, detail=str(err)) from None
         if extra:
             # One ranked list over both sources, so an upload can win the top slot
             # when it is the better match. Origin travels with every citation.

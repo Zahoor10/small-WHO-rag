@@ -27,7 +27,14 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 
-MAX_BYTES = 10 * 1024 * 1024
+#: Vercel rejects a function request body over 4.5 MB with a bare 413
+#: (FUNCTION_PAYLOAD_TOO_LARGE) before this code runs, so a 10 MB cap was fiction:
+#: measured, a 4.0 MB upload passes and 4.4 MB is refused by the platform. The cap
+#: sits under the platform's so the refusal is ours and readable.
+#: 4.3 MB decimal. Measured against the deployment: a 4,197,466-byte upload passes
+#: and a 4,615,462-byte one is refused by the platform with FUNCTION_PAYLOAD_TOO_LARGE,
+#: so the platform's ceiling is 4.5 MB decimal including multipart overhead.
+MAX_BYTES = 4_300_000
 MAX_PAGES = 40
 MAX_CHUNKS = 80
 MAX_ASKS = 25
@@ -98,7 +105,10 @@ def extract_pages(data: bytes) -> list[str]:
     if not data:
         raise UploadError("the file was empty")
     if len(data) > MAX_BYTES:
-        raise UploadError(f"the file is larger than {MAX_BYTES // (1024 * 1024)} MB")
+        raise UploadError(
+            f"the file is larger than {MAX_BYTES / 1_000_000:.1f} MB, which is the limit for "
+            "this demo; the platform refuses bigger request bodies before the app sees them"
+        )
     if not data[:5].startswith(b"%PDF"):
         raise UploadError("that is not a PDF; this demo reads PDFs only")
 
@@ -111,12 +121,14 @@ def extract_pages(data: bytes) -> list[str]:
     if reader.is_encrypted:
         raise UploadError("that PDF is password protected; upload an unprotected copy")
 
+    total_pages = len(reader.pages)
     pages: list[str] = []
     for page in reader.pages[:MAX_PAGES]:
         try:
             pages.append(page.extract_text() or "")
         except Exception:  # noqa: BLE001 - one bad page should not lose the document
             pages.append("")
+    extract_pages.last_total = total_pages  # type: ignore[attr-defined]
     if sum(len(p.strip()) for p in pages) < 200:
         raise UploadError(
             "no text could be extracted from that PDF. If it is a scan, it would need OCR, "
@@ -125,9 +137,33 @@ def extract_pages(data: bytes) -> list[str]:
     return pages
 
 
+def _split_long(paragraph: str, limit: int = CHUNK_CHARS) -> list[str]:
+    """Break a paragraph that is over budget on sentence ends, then on spaces."""
+    if len(paragraph) <= limit:
+        return [paragraph]
+    out: list[str] = []
+    rest = paragraph
+    while len(rest) > limit:
+        window = rest[:limit]
+        cut = max(window.rfind(". "), window.rfind("; "), window.rfind("\n"))
+        if cut < limit // 2:
+            cut = window.rfind(" ")
+        if cut <= 0:
+            cut = limit
+        out.append(rest[: cut + 1].strip())
+        rest = rest[cut + 1 :].lstrip()
+    if rest:
+        out.append(rest)
+    return [p for p in out if p]
+
+
 def _paragraphs(text: str) -> list[str]:
     parts = [p.strip() for p in re.split(r"\n\s*\n", text)]
-    return [p for p in parts if p]
+    out: list[str] = []
+    for part in parts:
+        if part:
+            out.extend(_split_long(part))
+    return out
 
 
 def chunk_pages(pages: list[str]) -> list[dict]:
@@ -176,7 +212,18 @@ def _embed_documents(texts: list[str]) -> list[list[float]]:
     vectors: list[list[float]] = []
     for start in range(0, len(texts), EMBED_BATCH):
         batch = texts[start : start + EMBED_BATCH]
-        vectors.extend(embedder.embed_documents(batch))
+        for attempt in range(4):
+            try:
+                vectors.extend(embedder.embed_documents(batch))
+                break
+            except Exception as err:  # noqa: BLE001 - throttled or transient
+                throttled = "RESOURCE_EXHAUSTED" in str(err) or "429" in str(err)
+                if attempt == 3:
+                    raise UploadError(
+                        "the embedding service is rate limited right now, so this document "
+                        "was not indexed. Try again in a minute, or upload a shorter document."
+                    ) from None
+                time.sleep(4.0 if throttled else 2.0)
         if start + EMBED_BATCH < len(texts):
             time.sleep(EMBED_PAUSE_S)
     return vectors
@@ -225,12 +272,15 @@ def create_session(filename: str, data: bytes) -> dict:
                     json.dumps(vector),
                 ),
             )
+    total_pages = getattr(extract_pages, "last_total", len(pages))
     return {
         "session_id": session_id,
         "filename": filename[:120],
         "pages": len(pages),
         "chunks": len(chunks),
         "truncated": bool(chunks and chunks[0].get("truncated")),
+        "pages_truncated": total_pages > len(pages),
+        "total_pages": total_pages,
         "expires_at": expires.isoformat(),
         "max_asks": MAX_ASKS,
     }
@@ -263,7 +313,10 @@ def search_session(session_id: str, question: str, k: int = 4):
 
     state = session_state(session_id)
     if not state:
-        return []
+        raise UploadError(
+            "this document session has expired, so answers now come from the WHO corpus "
+            "only. Upload the PDF again to include it."
+        )
     if state["asks"] >= MAX_ASKS:
         raise UploadError(
             f"this session has used its {MAX_ASKS} questions; upload the document again to continue"

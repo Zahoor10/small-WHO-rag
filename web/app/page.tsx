@@ -41,9 +41,15 @@ type UploadInfo = {
   pages: number;
   chunks: number;
   truncated: boolean;
+  pages_truncated?: boolean;
+  total_pages?: number;
   expires_at: string;
   max_asks: number;
 };
+
+//: The server's cap, mirrored here so an oversized file gets a sentence instantly
+//: instead of a 413 the browser shows as a bare error.
+const MAX_UPLOAD_BYTES = 4_300_000;
 
 const EXAMPLES = [
   "When should a sick young infant be referred urgently?",
@@ -91,14 +97,29 @@ export default function Page() {
   }
 
   async function upload(file: File) {
-    setUploading(true);
     setUploadError(null);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError(
+        `That file is ${(file.size / 1_000_000).toFixed(1)} MB; this demo takes up to ` +
+          `${(MAX_UPLOAD_BYTES / 1_000_000).toFixed(1)} MB, because the platform refuses ` +
+          "bigger uploads before the app sees them.",
+      );
+      return;
+    }
+    setUploading(true);
     try {
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body });
       const payload = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(payload.detail || `${res.status} ${res.statusText}`);
+      if (!res.ok) {
+        throw new Error(
+          payload.detail ||
+            (res.status === 413
+              ? "That file was too large for the platform to accept."
+              : `${res.status} ${res.statusText}`),
+        );
+      }
       remember(payload as UploadInfo);
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "upload failed");
@@ -191,6 +212,18 @@ export default function Page() {
               {doc.chunks === 1 ? "passage" : "passages"}), your own upload, labelled
               in the sources. The WHO corpus stays the default.
             </span>
+            {doc.pages_truncated && (
+              <span className="small">
+                Only the first {doc.pages} of {doc.total_pages} pages were indexed: that is
+                the page cap for this demo.
+              </span>
+            )}
+            {doc.truncated && (
+              <span className="small">
+                Only the first {doc.chunks} passages were indexed: that is the passage cap,
+                so the end of this document is not searchable.
+              </span>
+            )}
             <span className="small">
               Stored for this browser only, deleted at{" "}
               {new Date(doc.expires_at).toLocaleTimeString([], {
@@ -239,7 +272,7 @@ export default function Page() {
         {uploadError && <p className="error">{uploadError}</p>}
       </section>
 
-      {error && <p className="error">Request failed: {error}</p>}
+      {error && <p className="error">{error}</p>}
 
       {result && (
         <section className="answer" aria-live="polite">
