@@ -150,7 +150,8 @@ Deployed cold start, measured on a deployment that had never been invoked:
 retrieval is 0.19-0.21s.
 
 Repository: https://github.com/Zahoor10/small-WHO-rag
-Live URL: https://1hat-triage-rag.vercel.app
+Live URL: https://small-who-rag.vercel.app (the older 1hat-triage-rag.vercel.app
+domain is still attached to the same deployment and keeps working)
 
 Run `python eval/run_eval.py`. The eval set has 20 answerable questions with a
 gold anchor each and 5 that the corpus cannot answer. `python eval/check_gold.py`

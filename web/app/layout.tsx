@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const SITE = "https://1hat-triage-rag.vercel.app";
+const SITE = "https://small-who-rag.vercel.app";
 const TITLE = "Emergency care, quoted";
 const DESCRIPTION =
   "Ask a question about emergency assessment or triage and get the WHO guidance quoted back, with the document, section and page it came from. Refuses what the corpus does not cover.";
